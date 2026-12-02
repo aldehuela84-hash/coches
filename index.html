@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a100c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coches">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Coches</title>
+<style>
+:root{
+  --bg:#0f1612; --card:#18231c; --card2:#202d25; --ink:#e6efe9; --mut:#93a39a; --line:#2c3b32;
+  --acc:#4d8a69; --acc2:#3a6d52;
+  --red:#f0786a; --redbg:#3a1f1d; --amb:#e8ad40; --ambbg:#3a2e12; --ok:#5ccb86; --okbg:#16301f; --gry:#8fa097; --gbg:#222e26;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;overscroll-behavior-y:contain}
+#top{position:sticky;top:0;z-index:5;background:#0a100c;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.brand{flex:1;font-weight:650;font-size:19px}
+#sync{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;display:flex;align-items:center;gap:7px}
+#sync i{width:9px;height:9px;border-radius:50%;background:var(--gry);display:inline-block}
+#sync.ok i{background:var(--ok)}#sync.err i{background:var(--red)}#sync.sync i{background:var(--amb)}
+.ib{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:42px;height:38px;font-size:19px}
+#app{padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.cc{flex:1 0 auto;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;position:relative;white-space:nowrap}
+.cc.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cc b{position:absolute;top:-5px;right:-3px;min-width:20px;height:20px;border-radius:10px;font-size:12px;display:grid;place-items:center;padding:0 5px;color:#111}
+.cc b.v{background:var(--red)}.cc b.p{background:var(--amb)}
+.kmc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.kmn{font-size:42px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.kmn small{font-size:17px;font-weight:500;color:var(--mut)}
+.kms{color:var(--mut);font-size:13px;margin:4px 0 12px}
+.kmf{display:flex;gap:8px}
+input{font:inherit;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--card2);color:var(--ink);min-width:0;width:100%}
+.kmf input{flex:1}
+input:focus{outline:2px solid #9cc3ab}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:11px;padding:13px 18px;font:inherit;font-weight:650;white-space:nowrap}
+.btn:active{background:var(--acc2)}
+.btn.gh{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:10px 14px;font-size:15px}
+.btn.full{width:100%}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tb{flex:1;text-align:center;padding:11px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-weight:600;font:inherit}
+.tb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.it{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gry);border-radius:14px;padding:13px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.it.vencido{border-left-color:var(--red)}.it.proximo{border-left-color:#e0a21a}.it.ok{border-left-color:var(--ok)}
+.im{flex:1;min-width:0}
+.im b{font-size:17px}
+.tx{font-size:14.5px;margin-top:2px}
+.vencido .tx{color:var(--red);font-weight:600}.proximo .tx{color:var(--amb);font-weight:600}.ok .tx{color:var(--ok)}
+.sb{font-size:12.5px;color:var(--mut);margin-top:2px}
+.bar{height:6px;background:var(--gbg);border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.vencido .bar i{background:var(--red)}.proximo .bar i{background:#e0a21a}
+.rd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.rd p{margin:0 0 10px;line-height:1.5}
+.h{display:flex;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line)}
+.h:last-child{border-bottom:0}
+.h .ic{width:36px;height:36px;border-radius:10px;background:var(--gbg);display:grid;place-items:center}
+.h .hm{flex:1;min-width:0}.h .hm b{display:block;font-size:16px}.h .hm span{font-size:12.5px;color:var(--mut)}
+.x{background:none;border:0;color:var(--gry);font-size:19px;padding:8px}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sbox{background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;padding:10px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 2px}
+.sbox h3{margin:0;font-size:19px}
+.sbox label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+.sbtn{display:flex;gap:8px}.sbtn .btn{flex:1}
+.hint{font-size:13px;color:var(--mut);line-height:1.5;margin:0}
+#toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2f5742;color:#fff;padding:11px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+.setup{padding-top:18px}
+.setup h2{margin:0 0 8px}
+.setup p{color:var(--mut);line-height:1.5}
+.setup label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut);margin-bottom:12px}
+.err{color:var(--red);font-size:14px;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="top"><div class="brand">🚗 Coches</div><button id="sync" data-a="sync"><i></i><span>—</span></button><button class="ib" data-a="ajustes" aria-label="Ajustes">⚙</button></div>
+<div id="app"></div>
+<div id="sheet" class="sheet"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const VERSION = '1.0';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null ? '—' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hoy = () => toISO(new Date());
+const fmtFecha = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const diaNum = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+function addMeses(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const t = new Date(y, m - 1 + n, 1);
+  const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  t.setDate(Math.min(d, last));
+  return toISO(t);
+}
+const entero = v => { const n = parseInt(String(v).replace(/\./g, ''), 10); return Number.isFinite(n) && n >= 0 ? n : null; };
+
+function mergeDocs(a, b) {
+  if (!a || !Array.isArray(a.coches)) return b;
+  if (!b || !Array.isArray(b.coches)) return a;
+  const nuevo = (a.actualizado || 0) >= (b.actualizado || 0) ? a : b;
+  const otro = nuevo === a ? b : a;
+  const out = JSON.parse(JSON.stringify(nuevo));
+  const borr = new Set([].concat(a.borrados || [], b.borrados || []));
+  out.borrados = Array.from(borr);
+  out.actualizado = Math.max(a.actualizado || 0, b.actualizado || 0);
+  out.coches.forEach(c => {
+    const oc = (otro.coches || []).find(x => x.id === c.id);
+    c.historial = c.historial || [];
+    if (!oc) { c.historial = c.historial.filter(h => !borr.has(h.id)); return; }
+    const ids = new Set(c.historial.map(h => h.id));
+    const extra = (oc.historial || []).filter(h => !ids.has(h.id) && !borr.has(h.id));
+    c.historial = c.historial.concat(extra).filter(h => !borr.has(h.id));
+    extra.forEach(h => { if (Number.isFinite(h.km) && (c.km == null || h.km > c.km)) c.km = h.km; });
+  });
+  return out;
+}
+
+/* ---------- Estado ---------- */
+const LS_DOC = 'mcm_doc', LS_CFG = 'mcm_cfg';
+let data = null, cfg = { url: '', clave: '' }, sel = null, tab = 'pend';
+let nube = { estado: 'off', msg: '' }, enVuelo = false, pendSync = false, tSync = null;
+
+function normalizar(d) {
+  if (!d || !Array.isArray(d.coches)) throw new Error('Datos no válidos');
+  d.actualizado = Number(d.actualizado) || 0;
+  d.borrados = Array.isArray(d.borrados) ? d.borrados : [];
+  d.opciones = Object.assign({ avisoKm: 1000, avisoDias: 30 }, d.opciones || {});
+  d.coches.forEach(c => {
+    c.historial = Array.isArray(c.historial) ? c.historial : [];
+    c.tareas = Array.isArray(c.tareas) ? c.tareas : [];
+    c.venc = Array.isArray(c.venc) ? c.venc : [];
+    c.km = Number.isFinite(c.km) ? c.km : null;
+  });
+  return d;
+}
+const coche = id => data && data.coches.find(c => c.id === id);
+function guardarLocal() { try { localStorage.setItem(LS_DOC, JSON.stringify(data)); } catch (e) {} }
+
+function ultimo(c, tareaId) {
+  let best = null;
+  for (const h of c.historial) {
+    if (h.tipo !== 'mant' || h.tareaId !== tareaId) continue;
+    if (!best || h.fecha > best.fecha || (h.fecha === best.fecha && h.km > best.km)) best = h;
+  }
+  return best;
+}
+function ultimoTipo(c, tipo) {
+  let best = null;
+  for (const h of c.historial) {
+    if (h.tipo !== tipo) continue;
+    if (!best || h.fecha > best.fecha || (h.fecha === best.fecha && h.km > best.km)) best = h;
+  }
+  return best;
+}
+function estadoTarea(c, t) {
+  const o = data.opciones, ult = ultimo(c, t.id);
+  const r = { tipo: '', pct: 0, txt: '', sub: '' };
+  const tieneKm = t.cadKm > 0, tieneMes = t.cadMeses > 0;
+  if (!tieneKm && !tieneMes) { r.tipo = 'sin-cad'; r.txt = 'Sin cadencia definida'; r.sub = 'Se define en la app del PC'; return r; }
+  if (!ult) { r.tipo = 'sin-reg'; r.txt = 'Sin registrar'; r.sub = 'Pulsa «Hecho» y anota la última vez'; return r; }
+  r.sub = `Último: ${fmtFecha(ult.fecha)} · ${fmt(ult.km)} km`;
+  let kmRest = null, diasRest = null, limFecha = null;
+  const pcts = [];
+  if (tieneKm && c.km != null) { kmRest = ult.km + t.cadKm - c.km; pcts.push((c.km - ult.km) / t.cadKm); }
+  if (tieneMes) {
+    limFecha = addMeses(ult.fecha, t.cadMeses);
+    const total = diaNum(limFecha) - diaNum(ult.fecha);
+    diasRest = diaNum(limFecha) - diaNum(hoy());
+    pcts.push(total > 0 ? (total - diasRest) / total : 1);
+  }
+  if (kmRest == null && diasRest == null) { r.tipo = 'sin-km'; r.txt = 'Anota los km actuales'; return r; }
+  const venc = (kmRest != null && kmRest <= 0) || (diasRest != null && diasRest <= 0);
+  const prox = (kmRest != null && kmRest <= o.avisoKm) || (diasRest != null && diasRest <= o.avisoDias);
+  r.tipo = venc ? 'vencido' : prox ? 'proximo' : 'ok';
+  r.pct = Math.max(0, Math.min(1, Math.max(...pcts)));
+  const partes = [];
+  if (kmRest != null) partes.push(kmRest > 0 ? `Faltan ${fmt(kmRest)} km (a los ${fmt(ult.km + t.cadKm)})` : `Pasado en ${fmt(-kmRest)} km`);
+  if (diasRest != null) partes.push(diasRest > 0 ? `${diasRest} días (hasta el ${fmtFecha(limFecha)})` : `Pasado hace ${-diasRest} días`);
+  r.txt = (venc ? '⚠ ' : '') + partes.join(' · ');
+  return r;
+}
+function estadoVenc(v) {
+  if (!v.fecha) return { tipo: 'sin-cad', txt: 'Sin fecha', sub: 'Pulsa «Poner fecha»', pct: 0 };
+  const d = diaNum(v.fecha) - diaNum(hoy()), lim = data.opciones.avisoDias;
+  const tipo = d <= 0 ? 'vencido' : d <= lim ? 'proximo' : 'ok';
+  const txt = d > 0 ? `Vence el ${fmtFecha(v.fecha)} (faltan ${d} días)` : d === 0 ? `⚠ Vence hoy (${fmtFecha(v.fecha)})` : `⚠ Vencido hace ${-d} días (${fmtFecha(v.fecha)})`;
+  return { tipo, txt, sub: v.nota || '', pct: 0 };
+}
+function items(c) {
+  const r = [];
+  c.venc.forEach(v => r.push({ k: 'v', id: v.id, e: estadoVenc(v), n: (v.id === 'itv' ? '📅 ' : '🛡️ ') + v.nombre, lbl: v.fecha ? 'Renovada' : 'Poner fecha' }));
+  c.tareas.forEach(t => r.push({ k: 't', id: t.id, e: estadoTarea(c, t), n: t.nombre, lbl: 'Hecho' }));
+  const o = { vencido: 0, proximo: 1, 'sin-km': 2, 'sin-reg': 3, ok: 4, 'sin-cad': 5 };
+  return r.sort((a, b) => (o[a.e.tipo] ?? 9) - (o[b.e.tipo] ?? 9));
+}
+function cuenta(c) {
+  let v = 0, p = 0;
+  items(c).forEach(i => { if (i.e.tipo === 'vencido') v++; else if (i.e.tipo === 'proximo') p++; });
+  return { v, p };
+}
+
+/* ---------- Vistas ---------- */
+function render() {
+  const app = $('#app');
+  if (!cfg.url || !cfg.clave) { app.innerHTML = vistaSetup(); return; }
+  if (!data) { app.innerHTML = `<div class="empty">Aún no hay datos.<br>Abre primero la app del PC, activa la sincronización y vuelve aquí.<br><br><button class="btn" data-a="sync">Reintentar</button></div>${nube.estado === 'err' ? `<div class="err">${esc(nube.msg)}</div>` : ''}`; return; }
+  const c = coche(sel) || data.coches[0]; sel = c.id;
+  const lk = ultimoTipo(c, 'km');
+  let h = '<div class="chips">' + data.coches.map(x => {
+    const k = cuenta(x), b = k.v ? `<b class="v">${k.v}</b>` : k.p ? `<b class="p">${k.p}</b>` : '';
+    return `<button class="cc ${x.id === sel ? 'on' : ''}" data-a="coche" data-id="${x.id}">${esc(x.nombre)}${b}</button>`;
+  }).join('') + '</div>';
+  h += `<div class="kmc"><div class="kmn">${fmt(c.km)} <small>km</small></div>
+    <div class="kms">${lk ? 'Anotado el ' + fmtFecha(lk.fecha) : 'Sin km anotados'}</div>
+    <form class="kmf" data-f="km"><input name="km" inputmode="numeric" placeholder="Nuevos km" autocomplete="off"><button class="btn">Anotar</button></form></div>
+    <div class="tabs"><button class="tb ${tab === 'pend' ? 'on' : ''}" data-a="tab" data-t="pend">🔧 Mantenimientos</button><button class="tb ${tab === 'hist' ? 'on' : ''}" data-a="tab" data-t="hist">📋 Historial</button></div>`;
+  h += tab === 'pend' ? vistaPend(c) : vistaHist(c);
+  app.innerHTML = h;
+  pintarCab();
+}
+function vistaPend(c) {
+  let h = items(c).map(i => `<div class="it ${i.e.tipo}"><div class="im"><b>${esc(i.n)}</b><div class="tx">${esc(i.e.txt)}</div>${i.e.sub ? `<div class="sb">${esc(i.e.sub)}</div>` : ''}${['ok', 'proximo', 'vencido'].includes(i.e.tipo) && i.k === 't' ? `<div class="bar"><i style="width:${Math.round(i.e.pct * 100)}%"></i></div>` : ''}</div>
+    <button class="btn sm" data-a="${i.k === 'v' ? 'venc' : 'hecho'}" data-id="${i.id}">${i.lbl}</button></div>`).join('');
+  const u = ultimoTipo(c, 'ruedas');
+  let info = 'Aún no has anotado ningún cambio de ruedas.';
+  if (u) {
+    const d = c.km != null ? c.km - u.km : null;
+    info = `Último cambio: <b>${fmtFecha(u.fecha)}</b> a los <b>${fmt(u.km)} km</b>` + (d != null && d >= 0 ? `<br>Llevan <b>${fmt(d)} km</b> desde entonces` : '') + (u.nota ? `<br><span style="color:var(--mut)">${esc(u.nota)}</span>` : '');
+  }
+  h += `<div class="rd"><p>🛞 ${info}</p><button class="btn full" data-a="ruedas">Anotar cambio de ruedas</button></div>`;
+  return h || '<div class="empty">No hay mantenimientos.</div>';
+}
+function vistaHist(c) {
+  const l = c.historial.map((x, i) => ({ x, i })).sort((a, b) => b.x.fecha.localeCompare(a.x.fecha) || b.i - a.i).slice(0, 60);
+  if (!l.length) return '<div class="empty">Todavía no hay nada anotado.</div>';
+  return '<div class="rd">' + l.map(({ x }) => {
+    const ic = x.tipo === 'mant' ? '🔧' : x.tipo === 'ruedas' ? '🛞' : '📍';
+    const tit = x.tipo === 'mant' ? (x.tareaNombre || 'Mantenimiento') : x.tipo === 'ruedas' ? 'Cambio de ruedas' : 'Km anotados';
+    return `<div class="h"><div class="ic">${ic}</div><div class="hm"><b>${esc(tit)}</b><span>${fmtFecha(x.fecha)} · ${fmt(x.km)} km${x.nota ? ' · ' + esc(x.nota) : ''}</span></div><button class="x" data-a="del" data-id="${x.id}" aria-label="Borrar">✕</button></div>`;
+  }).join('') + '</div>';
+}
+function vistaSetup() {
+  return `<div class="setup"><h2>Conectar con el cartero</h2>
+  <p>Pega la dirección del cartero y la clave que has puesto en el script. Solo hace falta una vez.</p>
+  <label>Dirección del cartero (termina en /exec)<input id="s-url" inputmode="url" autocomplete="off" value="${esc(cfg.url)}"></label>
+  <label>Clave<input id="s-clave" type="password" autocomplete="off" value="${esc(cfg.clave)}"></label>
+  ${nube.estado === 'err' ? `<div class="err">${esc(nube.msg)}</div>` : ''}
+  <button class="btn full" data-a="conectar">Conectar</button></div>`;
+}
+function pintarCab() {
+  const b = $('#sync'); if (!b) return;
+  const m = { off: ['', 'Sin conectar'], sync: ['sync', 'Sincronizando…'], ok: ['ok', 'Sincronizado'], err: ['err', 'Sin conexión'] }[nube.estado] || ['', '—'];
+  b.className = m[0]; b.querySelector('span').textContent = m[1];
+}
+
+/* ---------- Hojas y avisos ---------- */
+function hoja(titulo, html, onOk, okTxt = 'Guardar') {
+  const s = $('#sheet');
+  s.innerHTML = `<form class="sbox"><div class="grab"></div><h3>${esc(titulo)}</h3>${html}<div class="sbtn"><button type="button" class="btn gh" data-a="cerrar">Cancelar</button><button class="btn">${okTxt}</button></div></form>`;
+  s.classList.add('on');
+  s.querySelector('form').onsubmit = e => { e.preventDefault(); if (onOk(Object.fromEntries(new FormData(e.target))) !== false) cerrar(); };
+}
+function hojaLibre(titulo, html) {
+  const s = $('#sheet');
+  s.innerHTML = `<div class="sbox"><div class="grab"></div><h3>${esc(titulo)}</h3>${html}<button class="btn gh full" data-a="cerrar">Cerrar</button></div>`;
+  s.classList.add('on');
+}
+function cerrar() { const s = $('#sheet'); s.classList.remove('on'); s.innerHTML = ''; }
+let tT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('on'), 1900); }
+
+/* ---------- Cambios ---------- */
+function cambiado() {
+  data.actualizado = Date.now(); guardarLocal(); render(); pedirSync(500);
+}
+function anotarKm(val) {
+  const c = coche(sel), km = entero(val);
+  if (km == null) { toast('Escribe los km (solo números)'); return; }
+  if (c.km != null && km < c.km && !confirm(`Los km (${fmt(km)}) son menores que los actuales (${fmt(c.km)}). ¿Anotar igualmente?`)) return;
+  c.km = km; c.historial.push({ id: uid(), tipo: 'km', fecha: hoy(), km });
+  cambiado(); toast('Km anotados');
+}
+function hojaHecho(tareaId) {
+  const c = coche(sel), t = c.tareas.find(x => x.id === tareaId);
+  hoja(t.nombre, `<label>Fecha<input type="date" name="fecha" value="${hoy()}" required></label>
+    <label>Km del coche<input name="km" inputmode="numeric" value="${c.km ?? ''}" required></label>
+    <label>Nota (opcional)<input name="nota" placeholder="marca, referencia, taller…"></label>`, f => {
+    const km = entero(f.km);
+    if (!f.fecha || km == null) { toast('Falta la fecha o los km'); return false; }
+    c.historial.push({ id: uid(), tipo: 'mant', tareaId: t.id, tareaNombre: t.nombre, fecha: f.fecha, km, nota: f.nota.trim() });
+    if (c.km == null || km > c.km) c.km = km;
+    cambiado(); toast('Anotado: ' + t.nombre);
+  }, 'Anotar');
+}
+function hojaRuedas() {
+  const c = coche(sel);
+  hoja('Cambio de ruedas', `<label>Fecha<input type="date" name="fecha" value="${hoy()}" required></label>
+    <label>Km del coche<input name="km" inputmode="numeric" value="${c.km ?? ''}" required></label>
+    <label>Nota (opcional)<input name="nota" placeholder="marca, medida, delanteras/traseras…"></label>`, f => {
+    const km = entero(f.km);
+    if (!f.fecha || km == null) { toast('Falta la fecha o los km'); return false; }
+    c.historial.push({ id: uid(), tipo: 'ruedas', fecha: f.fecha, km, nota: f.nota.trim() });
+    if (c.km == null || km > c.km) c.km = km;
+    cambiado(); toast('Cambio de ruedas anotado');
+  }, 'Anotar');
+}
+function hojaVenc(vid) {
+  const c = coche(sel), v = c.venc.find(x => x.id === vid);
+  hoja(v.nombre + ' — ' + c.nombre, `<label>${vid === 'itv' ? 'Fecha de la próxima ITV' : 'Fecha de renovación del seguro'}<input type="date" name="fecha" value="${v.fecha || ''}" required></label>
+    <label>Nota (opcional)<input name="nota" value="${esc(v.nota || '')}"></label>`, f => {
+    if (!f.fecha) return false;
+    v.fecha = f.fecha; v.nota = f.nota.trim(); cambiado(); toast(v.nombre + ' actualizado');
+  });
+}
+function hojaAjustes() {
+  hojaLibre('Ajustes', `<p class="hint">Cartero: ${esc(cfg.url ? cfg.url.slice(0, 38) + '…' : 'sin conectar')}<br>Versión de la app: ${VERSION}</p>
+    <button class="btn full" data-a="syncya">Sincronizar ahora</button>
+    <button class="btn gh full" data-a="reconfig">Cambiar conexión</button>
+    <p class="hint">Las cadencias, los nombres y las opciones se cambian en la app del PC. Aquí se anotan km, mantenimientos, ruedas, ITV y seguro.</p>`);
+}
+
+const acciones = {
+  coche: d => { sel = d.id; tab = 'pend'; render(); window.scrollTo(0, 0); },
+  tab: d => { tab = d.t; render(); },
+  hecho: d => hojaHecho(d.id),
+  venc: d => hojaVenc(d.id),
+  ruedas: () => hojaRuedas(),
+  cerrar,
+  ajustes: hojaAjustes,
+  sync: () => sincronizar(true),
+  syncya: () => { cerrar(); sincronizar(true); },
+  reconfig: () => { cerrar(); cfg = { url: '', clave: '' }; localStorage.removeItem(LS_CFG); nube = { estado: 'off', msg: '' }; render(); pintarCab(); },
+  del: d => {
+    if (!confirm('¿Borrar esta anotación?')) return;
+    const c = coche(sel); c.historial = c.historial.filter(h => h.id !== d.id); data.borrados.push(d.id); cambiado();
+  },
+  conectar: () => {
+    const url = $('#s-url').value.trim(), clave = $('#s-clave').value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(url) || !clave) { toast('Revisa la dirección y la clave'); return; }
+    cfg = { url, clave }; localStorage.setItem(LS_CFG, JSON.stringify(cfg)); nube = { estado: 'sync', msg: '' };
+    sincronizar(true);
+  }
+};
+document.addEventListener('click', e => {
+  if (e.target === $('#sheet')) { cerrar(); return; }
+  const el = e.target.closest('[data-a]');
+  if (el && acciones[el.dataset.a]) acciones[el.dataset.a](el.dataset, el);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-f="km"]');
+  if (f) { e.preventDefault(); anotarKm(f.elements.km.value); }
+});
+
+/* ---------- Sincronización ---------- */
+function pedirSync(ms = 600) { if (!cfg.url) return; clearTimeout(tSync); tSync = setTimeout(() => sincronizar(), ms); }
+async function sincronizar(manual) {
+  if (!cfg.url || !cfg.clave) { nube.estado = 'off'; pintarCab(); return; }
+  if (enVuelo) { pendSync = true; return; }
+  enVuelo = true; nube.estado = 'sync'; pintarCab();
+  try {
+    const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ clave: cfg.clave, datos: data && data.actualizado > 0 ? data : null }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error del cartero');
+    if (j.datos && Array.isArray(j.datos.coches)) {
+      const antes = JSON.stringify(data);
+      data = normalizar(data ? mergeDocs(data, normalizar(j.datos)) : j.datos);
+      guardarLocal();
+      if (!sel || !coche(sel)) sel = data.coches[0].id;
+      if (antes !== JSON.stringify(data)) render();
+    }
+    nube = { estado: 'ok', msg: '' };
+    if (manual) toast(data ? 'Sincronizado' : 'Conectado, pero aún no hay datos del PC');
+  } catch (e) {
+    nube = { estado: 'err', msg: navigator.onLine ? 'No se pudo conectar: ' + e.message : 'Sin internet' };
+    if (manual) toast(nube.msg);
+  }
+  enVuelo = false; render(); pintarCab();
+  if (pendSync) { pendSync = false; pedirSync(300); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+window.addEventListener('online', () => sincronizar());
+setInterval(() => { if (!document.hidden) sincronizar(); }, 120000);
+
+/* ---------- Inicio ---------- */
+(function init() {
+  try { const s = localStorage.getItem(LS_DOC); if (s) data = normalizar(JSON.parse(s)); } catch (e) { data = null; }
+  try { const s = localStorage.getItem(LS_CFG); if (s) cfg = JSON.parse(s); } catch (e) {}
+  const hs = new URLSearchParams(location.hash.slice(1));
+  if (hs.get('u') && hs.get('k')) {
+    cfg = { url: hs.get('u'), clave: hs.get('k') };
+    localStorage.setItem(LS_CFG, JSON.stringify(cfg));
+    history.replaceState(null, '', location.pathname);
+  }
+  if (data) sel = data.coches[0].id;
+  nube.estado = cfg.url ? 'sync' : 'off';
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  sincronizar();
+})();
+</script>
+</body>
+</html>
