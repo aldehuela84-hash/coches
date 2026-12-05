@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coches">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Coches</title>
@@ -28,8 +28,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-
 .hb img{width:118px;height:118px;border-radius:50%;display:block}
 .hb b{position:absolute;top:8px;right:10px;min-width:26px;height:26px;border-radius:13px;font-size:14px;display:grid;place-items:center;padding:0 7px;color:#111}
 .hb b.v{background:var(--red)}.hb b.p{background:var(--amb)}
-.back{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:8px 16px 8px 10px;font:inherit;font-weight:650;font-size:17px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4;box-shadow:0 6px 14px #0008;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:8px 16px 8px 10px;font:inherit;font-weight:650;font-size:17px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .back img{width:40px;height:40px;border-radius:50%}
+.pie{text-align:center;color:var(--mut);font-size:12px;margin-top:8px}
 #sync{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;display:flex;align-items:center;gap:7px}
 #sync i{width:9px;height:9px;border-radius:50%;background:var(--gry);display:inline-block}
 #sync.ok i{background:var(--ok)}#sync.err i{background:var(--red)}#sync.sync i{background:var(--amb)}
@@ -99,7 +100,7 @@ input:focus{outline:2px solid #9cc3ab}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '1.2';
+const VERSION = '1.4';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n == null ? '—' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -232,7 +233,7 @@ function render() {
     app.innerHTML = '<div class="home">' + data.coches.map(x => {
       const k = cuenta(x), b = k.v ? `<b class="v">${k.v}</b>` : k.p ? `<b class="p">${k.p}</b>` : '';
       return `<button class="hb" data-a="coche" data-id="${x.id}"><img src="logo-${esc(x.id)}.png" alt="" onerror="this.style.display='none'">${esc(x.nombre.split(' ').slice(-1)[0])}${b}</button>`;
-    }).join('') + '</div>';
+    }).join('') + `<div class="pie">Versión ${VERSION}</div></div>`;
     pintarCab(); return;
   }
   const c = coche(sel) || data.coches[0]; sel = c.id;
@@ -283,12 +284,14 @@ function pintarCab() {
 
 /* ---------- Hojas y avisos ---------- */
 function hoja(titulo, html, onOk, okTxt = 'Guardar') {
+  armar();
   const s = $('#sheet');
   s.innerHTML = `<form class="sbox"><div class="grab"></div><h3>${esc(titulo)}</h3>${html}<div class="sbtn"><button type="button" class="btn gh" data-a="cerrar">Cancelar</button><button class="btn">${okTxt}</button></div></form>`;
   s.classList.add('on');
   s.querySelector('form').onsubmit = e => { e.preventDefault(); if (onOk(Object.fromEntries(new FormData(e.target))) !== false) cerrar(); };
 }
 function hojaLibre(titulo, html) {
+  armar();
   const s = $('#sheet');
   s.innerHTML = `<div class="sbox"><div class="grab"></div><h3>${esc(titulo)}</h3>${html}<button class="btn gh full" data-a="cerrar">Cerrar</button></div>`;
   s.classList.add('on');
@@ -347,7 +350,7 @@ function hojaAjustes() {
 }
 
 const acciones = {
-  coche: d => { sel = d.id; tab = 'pend'; vista = 'coche'; history.pushState({ v: 'coche' }, ''); render(); window.scrollTo(0, 0); },
+  coche: d => { sel = d.id; tab = 'pend'; vista = 'coche'; armar(); render(); window.scrollTo(0, 0); },
   inicio: () => { vista = 'inicio'; render(); window.scrollTo(0, 0); },
   tab: d => { tab = d.t; render(); },
   hecho: d => hojaHecho(d.id),
@@ -406,7 +409,15 @@ async function sincronizar(manual) {
   enVuelo = false; render(); pintarCab();
   if (pendSync) { pendSync = false; pedirSync(300); }
 }
-window.addEventListener('popstate', () => { vista = 'inicio'; render(); window.scrollTo(0, 0); });
+/* ---------- Botón atrás de Android ---------- */
+let guardia = false;
+function armar() { if (!guardia) { history.pushState({ cm: 1 }, ''); guardia = true; } }
+window.addEventListener('popstate', () => {
+  guardia = false;
+  if ($('#sheet').classList.contains('on')) { cerrar(); armar(); return; }
+  if (vista === 'coche') { vista = 'inicio'; render(); window.scrollTo(0, 0); armar(); return; }
+  toast('Pulsa otra vez atrás para salir');
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
 window.addEventListener('online', () => sincronizar());
 setInterval(() => { if (!document.hidden) sincronizar(); }, 120000);
@@ -421,6 +432,8 @@ setInterval(() => { if (!document.hidden) sincronizar(); }, 120000);
     localStorage.setItem(LS_CFG, JSON.stringify(cfg));
     history.replaceState(null, '', location.pathname);
   }
+  history.replaceState({ cm: 0 }, '', location.pathname);
+  armar();
   if (data) sel = data.coches[0].id;
   nube.estado = cfg.url ? 'sync' : 'off';
   render();
